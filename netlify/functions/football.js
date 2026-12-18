@@ -8,7 +8,7 @@ const json = (statusCode, body) => ({
 })
 const day = (offset) => new Date(Date.now() + offset * 86400000).toISOString().slice(0, 10)
 
-exports.handler = async (event) => {
+export const handler = async (event) => {
   const key = process.env.FOOTBALL_DATA_API_KEY
   if (!key) return json(503, { error: 'no_key' })
 
