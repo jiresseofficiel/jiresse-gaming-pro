@@ -1,0 +1,18 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  margin: 0;
+  background: #071426;
+  color: #ffffff;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+.card {
+  @apply rounded-2xl border border-electric/30 bg-navy p-4 shadow-glow;
+}
+.btn {
+  @apply inline-flex items-center justify-center rounded-xl bg-electric px-4 py-2 text-sm font-semibold text-white transition hover:bg-glow active:scale-95;
+}
+.fade-in { animation: fade .35s ease both; }
+@keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
