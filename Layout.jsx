@@ -3,6 +3,7 @@ import { NavLink, Outlet, Link } from 'react-router-dom'
 import { Menu, X } from 'lucide-react'
 import { NAV } from './nav.js'
 import Logo from './Logo.jsx'
+import { useAuth } from './AuthContext.jsx'
 
 const linkCls = ({ isActive }) =>
   `flex flex-1 flex-col items-center gap-1 py-2 text-[11px] transition ${
@@ -11,12 +12,13 @@ const linkCls = ({ isActive }) =>
 
 export default function Layout() {
   const [open, setOpen] = useState(false)
+  const { user, profile } = useAuth()
   return (
     <div className="min-h-screen bg-night">
       <header className="sticky top-0 z-30 border-b border-electric/20 bg-night/90 px-4 py-3 backdrop-blur">
         <div className="mx-auto flex max-w-3xl items-center justify-between">
           <Link to="/"><Logo /></Link>
-          <Link to="/profil" className="btn !py-1.5">Connexion</Link>
+          <Link to="/profil" className="btn !py-1.5 max-w-[10rem] truncate">{user ? profile?.username || 'Mon profil' : 'Connexion'}</Link>
         </div>
       </header>
 
