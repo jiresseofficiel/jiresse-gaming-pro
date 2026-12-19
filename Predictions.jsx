@@ -13,7 +13,7 @@ const pill = (on) =>
   }`
 
 async function load(comp, type) {
-  const r = await fetch(`/.netlify/functions/football?competition=${comp}&type=${type}`)
+  const r = await fetch(`/api/football?competition=${comp}&type=${type}`)
   const d = await r.json().catch(() => ({}))
   if (!r.ok) throw new Error(d.error || 'api_error')
   return d
@@ -140,4 +140,4 @@ export default function Predictions() {
       </section>
     </div>
   )
-                                                                                    }
+}
