@@ -34,7 +34,7 @@ function useFootball(comp, type) {
   useEffect(() => {
     let off = false
     setState({ loading: true })
-    fetch(`/.netlify/functions/football?competition=${comp}&type=${type}`)
+    fetch(`/api/football?competition=${comp}&type=${type}`)
       .then(async (r) => ({ ok: r.ok, data: await r.json().catch(() => ({})) }))
       .then((res) => {
         if (!off) setState(res.ok ? { data: res.data, at: new Date() } : { error: res.data.error })
@@ -160,4 +160,4 @@ export default function Sports() {
       )}
     </div>
   )
-          }
+}
