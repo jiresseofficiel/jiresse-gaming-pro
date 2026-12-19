@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { Wallet, Target, TrendingUp, User } from 'lucide-react'
+import { useAuth } from './AuthContext.jsx'
 
 const Stat = ({ icon: Icon, label, value }) => (
   <div className="rounded-xl bg-night/60 p-3 text-center">
@@ -22,20 +23,25 @@ const Section = ({ title, to, children }) => (
 const Empty = ({ children }) => <p className="py-3 text-center text-sm text-mist">{children}</p>
 
 export default function Home() {
+  const { user, profile } = useAuth()
   return (
     <div className="grid gap-4">
       <section className="card">
         <div className="flex items-center gap-3">
           <div className="flex h-14 w-14 items-center justify-center rounded-full border-2 border-gold bg-night">
-            <User className="text-gold" />
+            {user && profile?.username ? <span className="text-xl font-bold text-gold">{profile.username[0].toUpperCase()}</span> : <User className="text-gold" />}
           </div>
           <div>
-            <p className="font-bold">Bienvenue, joueur</p>
-            <p className="text-xs text-mist">Connecte-toi pour sauvegarder tes points.</p>
+            <p className="font-bold">Bienvenue, {user ? profile?.username || 'joueur' : 'joueur'}</p>
+            {user ? (
+              <p className="text-xs text-mist">Bonne partie !</p>
+            ) : (
+              <Link to="/profil" className="text-xs text-glow">Connecte-toi pour sauvegarder tes points.</Link>
+            )}
           </div>
         </div>
         <div className="mt-4 grid grid-cols-3 gap-2">
-          <Stat icon={Wallet} label="Points virtuels" value="0" />
+          <Stat icon={Wallet} label="Points virtuels" value={user ? profile?.points ?? 0 : 0} />
           <Stat icon={Target} label="Prédictions" value="0" />
           <Stat icon={TrendingUp} label="Réussite" value="—" />
         </div>
@@ -43,11 +49,11 @@ export default function Home() {
       </section>
 
       <Section title="Matchs du jour" to="/sports">
-        <Empty>Aucune donnée pour l'instant. L'API sportive sera connectée à l'étape 5.</Empty>
+        <Empty>Retrouve les vrais matchs et classements dans la rubrique Sports.</Empty>
       </Section>
 
       <Section title="Meilleures prédictions IA" to="/predictions-ia">
-        <Empty>Le moteur statistique arrive à l'étape 6. Aucune prédiction inventée.</Empty>
+        <Empty>Ouvre un match dans Prédictions IA pour voir son analyse statistique.</Empty>
       </Section>
 
       <Section title="Jeux populaires" to="/arcade">
