@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useAuth } from './AuthContext.jsx'
 import { supabase, supabaseReady } from './supabase.js'
+import { badgeFor, nextBadge, useMyStats } from './gamify.js'
 
 const input =
   'w-full rounded-xl border border-electric/30 bg-night px-3 py-2.5 text-white placeholder-mist/60 outline-none focus:border-glow'
@@ -122,6 +123,10 @@ function Account() {
   const { user, profile, refreshProfile } = useAuth()
   const [name, setName] = useState('')
   const [msg, setMsg] = useState(null)
+  const stats = useMyStats(user.id)
+  const pts = profile?.points ?? 0
+  const badge = badgeFor(pts)
+  const next = nextBadge(pts)
 
   useEffect(() => {
     if (profile) setName(profile.username)
@@ -154,6 +159,15 @@ function Account() {
         <div className="mt-4 rounded-xl bg-night/60 p-3 text-center">
           <div className="text-2xl font-bold text-gold">{profile?.points ?? 0}</div>
           <div className="text-[11px] text-mist">Points virtuels (fictifs, gratuits, non convertibles en argent)</div>
+        </div>
+        <p className="mt-3 text-center text-sm">
+          Badge : <b className="text-gold">{badge.name}</b>
+          {next ? <span className="text-mist"> · encore {next.min - pts} pts pour « {next.name} »</span> : null}
+        </p>
+        <div className="mt-3 grid grid-cols-3 gap-2 text-center">
+          <div className="rounded-xl bg-night/60 p-2"><div className="text-lg font-bold text-gold">{stats ? stats.total : 0}</div><div className="text-[11px] text-mist">Pronostics</div></div>
+          <div className="rounded-xl bg-night/60 p-2"><div className="text-lg font-bold text-gold">{stats ? stats.won : 0}</div><div className="text-[11px] text-mist">Réussis</div></div>
+          <div className="rounded-xl bg-night/60 p-2"><div className="text-lg font-bold text-gold">{stats && stats.rate != null ? `${stats.rate} %` : '—'}</div><div className="text-[11px] text-mist">Réussite</div></div>
         </div>
       </section>
 
