@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { Wallet, Target, TrendingUp, User } from 'lucide-react'
 import { useAuth } from './AuthContext.jsx'
+import { badgeFor, useLeaderboard, useMyStats } from './gamify.js'
 
 const Stat = ({ icon: Icon, label, value }) => (
   <div className="rounded-xl bg-night/60 p-3 text-center">
@@ -24,6 +25,11 @@ const Empty = ({ children }) => <p className="py-3 text-center text-sm text-mist
 
 export default function Home() {
   const { user, profile } = useAuth()
+  const stats = useMyStats(user?.id)
+  const week = useLeaderboard('week', 5)
+  const points = user ? profile?.points ?? 0 : 0
+  const top = (week.rows || []).filter((r) => r.points > 0)
+
   return (
     <div className="grid gap-4">
       <section className="card">
@@ -34,16 +40,16 @@ export default function Home() {
           <div>
             <p className="font-bold">Bienvenue, {user ? profile?.username || 'joueur' : 'joueur'}</p>
             {user ? (
-              <p className="text-xs text-mist">Bonne partie !</p>
+              <p className="text-xs text-mist">Badge : <span className="font-bold text-gold">{badgeFor(points).name}</span></p>
             ) : (
               <Link to="/profil" className="text-xs text-glow">Connecte-toi pour sauvegarder tes points.</Link>
             )}
           </div>
         </div>
         <div className="mt-4 grid grid-cols-3 gap-2">
-          <Stat icon={Wallet} label="Points virtuels" value={user ? profile?.points ?? 0 : 0} />
-          <Stat icon={Target} label="Prédictions" value="0" />
-          <Stat icon={TrendingUp} label="Réussite" value="—" />
+          <Stat icon={Wallet} label="Points virtuels" value={points} />
+          <Stat icon={Target} label="Pronostics" value={stats ? stats.total : 0} />
+          <Stat icon={TrendingUp} label="Réussite" value={stats && stats.rate != null ? `${stats.rate} %` : '—'} />
         </div>
         <p className="mt-3 text-[11px] text-mist">Points fictifs, gratuits et non convertibles en argent.</p>
       </section>
@@ -67,7 +73,15 @@ export default function Home() {
       </Section>
 
       <Section title="Classement hebdomadaire" to="/classement">
-        <Empty>Le classement s'affichera dès les premiers joueurs inscrits.</Empty>
+        {week.loading && <Empty>Chargement…</Empty>}
+        {week.error && <Empty>Classement indisponible pour le moment.</Empty>}
+        {week.rows && top.length === 0 && <Empty>Aucun point gagné cette semaine. Publie des pronostics !</Empty>}
+        {top.map((r) => (
+          <div key={r.username} className="flex items-center justify-between border-t border-electric/10 py-2 text-sm first:border-0">
+            <span><b className="mr-2 text-gold">{r.place}</b>{r.username}</span>
+            <span className="font-bold text-gold">{r.points} pts</span>
+          </div>
+        ))}
       </Section>
 
       <Section title="Actualités sportives">
